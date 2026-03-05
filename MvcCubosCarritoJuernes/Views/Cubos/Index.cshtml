@@ -1,0 +1,122 @@
+﻿@model IEnumerable<MvcCubosCarritoJuernes.Models.Cubo>
+
+@{
+    // Necesitamos session en la vista para comprobar sus datos
+    List<int> ids = Context.Session.GetObject<List<int>>("IDSCUBOS");
+    List<Cubo> favoritos = this.memoryCache.Get<List<Cubo>>("FAVORITOS");
+}
+
+<h1>Tienda de Cubos</h1>
+
+<p>
+    <a asp-asp-controller="Cubos" asp-action="Create" class="btn btn-outline-info">Crear Nuevo Cubo</a>
+</p>
+
+<p>
+    <a asp-asp-controller="Cubos" asp-action="CubosAlmacenados" class="btn btn-outline-primary">Ver Cubos Session</a>
+</p>
+
+<p>
+    <a asp-asp-controller="Cubos" asp-action="CubosFavoritos" class="btn btn-outline-secondary">Ver Cubos Favoritos</a>
+</p>
+
+@if (favoritos != null)
+{
+    <h3 style="background-color:lightgreen">Cubos favoritos: @favoritos.Count</h3>
+}
+else
+{
+    <h3 style="background-color:lightcoral">Cubos favoritos: 0</h3>
+}
+
+<table class="table table-striped-columns">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.idCubo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Modelo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Marca)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Imagen)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Precio)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.idCubo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Modelo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Marca)
+            </td>
+            <td>
+                <img style="width: 50px; height: 50px" src="~/images/cubos/@item.Imagen"/>
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Precio)
+            </td>
+            <td>
+                <a asp-controller="Cubos" asp-action="Details" asp-route-id="@item.idCubo" class="btn btn-primary">Details</a>
+                <a asp-controller="Cubos" asp-action="Edit" asp-route-id="@item.idCubo" class="btn btn-success">Edit</a>
+                <a asp-controller="Cubos" asp-action="Delete" asp-route-ideliminar="@item.idCubo" class="btn btn-danger me-2">Delete</a>
+                    @if (favoritos == null)
+                    {
+                        <a asp-controller="Cubos" asp-action="Index" asp-route-idfavorito="@item.idCubo" class="btn btn-outline-warning">Favorito</a>
+                    }
+                    else
+                    {
+                        // Debemos preguntar si existe el empleado con el id que tenemos almacenado
+                        // Buscamos dentro de favorito si esta nuestro empleado
+                        Cubo cuboFavorito = favoritos.Find(x => x.idCubo == item.idCubo);
+                        if (cuboFavorito == null)
+                        {
+                            <a asp-controller="Cubos" asp-action="Index" asp-route-idfavorito="@item.idCubo" class="btn btn-outline-warning">Favorito</a>
+
+                        }
+                        else
+                        {
+                            <img src="~/images/check.png" style="width: 40px; height: 40px" />
+                        }
+                    }
+                    @* Preguntamos si existe el empleado en session *@
+                    @if (ids == null)
+                    {
+                        // No tenemos session
+                        <a asp-controller="Cubos"asp-action="Index" class="btn btn-dark"asp-route-idcubo="@item.idCubo">Almacenar cubo</a>
+                    }
+                    else
+                    {
+                        // Buscamos si el empleado que estamos recorriendo esta en la lista
+                        if (ids.Contains(item.idCubo))
+                        {
+                            <img src="~/images/check.png" style="width: 40px; height: 40px" />
+                        }
+                        else
+                        {
+                            <a asp-controller="Cubos" asp-action="Index" class="btn btn-dark" asp-route-idcubo="@item.idCubo">Almacenar cubo</a>
+                        }
+                    }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

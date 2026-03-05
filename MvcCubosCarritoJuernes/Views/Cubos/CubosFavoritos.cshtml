@@ -1,0 +1,70 @@
+﻿@model IEnumerable<MvcCubosCarritoJuernes.Models.Cubo>
+
+@{
+    List<Cubo> favoritos = memoryCache.Get<List<Cubo>>("FAVORITOS");
+}
+
+<h1>Cubos Favoritos</h1>
+
+<p>
+    <a asp-controller="Cubos" asp-action="Index" class="btn btn-outline-info">Volver a Index</a>
+</p>
+@if(favoritos == null)
+{
+    <h2 style="color:red">@ViewData["MENSAJE"]</h2>
+}
+else
+{
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.idCubo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Nombre)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Modelo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Marca)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Imagen)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Precio)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in favoritos) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.idCubo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nombre)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Modelo)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Marca)
+            </td>
+            <td>
+                <img style="width: 50px; height: 50px" src="~/images/cubos/@item.Imagen" />
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Precio)
+            </td>
+            <td>
+                <a asp-controller="Cubos" asp-action="CubosFavoritos" asp-route-ideliminar="@item.idCubo" class="btn btn-danger">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+}
